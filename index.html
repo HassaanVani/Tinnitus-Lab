@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tinnitus Lab — Pro Audio DSP Workstation</title>
+  <meta name="description" content="Precision acoustic matching, binaural phase manipulation, notched sound therapy, and residual inhibition protocols." />
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <!-- Header Navbar -->
+  <header>
+    <div class="brand-group">
+      <div class="brand-title">Tinnitus Lab</div>
+      <span class="brand-badge">DSP Workstation v1.0</span>
+    </div>
+
+    <div class="header-right">
+      <div class="master-vol-container">
+        <span class="master-vol-label">Master Output</span>
+        <input type="range" id="master-volume" min="0" max="0.8" step="0.01" value="0.3" style="width: 100px;">
+        <span id="master-vol-badge" class="master-vol-badge">30%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid Layout -->
+  <main>
+    <!-- Left Studio Column -->
+    <div class="studio-main-col">
+
+      <!-- Safety Alert Banner -->
+      <div class="safety-bar">
+        <strong>Acoustic Safety Notice:</strong> Master volume is capped at -2dB soft limit. Keep playback levels comfortable during high-frequency tuning (>8 kHz) to prevent auditory fatigue.
+      </div>
+
+      <!-- Real-Time Visualizer Box -->
+      <div class="visualizer-card">
+        <div class="visualizer-header">
+          <div class="visualizer-title">
+            <span id="status-dot" class="status-dot"></span> Signal Visualizer
+          </div>
+          <div class="pill-group">
+            <button class="pill-btn active" data-viz="split">Split</button>
+            <button class="pill-btn" data-viz="spectrum">Spectrum</button>
+            <button class="pill-btn" data-viz="oscilloscope">Oscilloscope</button>
+          </div>
+        </div>
+        <canvas id="visualizer-canvas"></canvas>
+      </div>
+
+      <!-- Master Audio Generator Play/Pause Toggle -->
+      <button id="btn-master-play" class="btn-master-play">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        <span>Start Signal Generator</span>
+      </button>
+
+      <!-- DSP Synthesis Mode Tiles -->
+      <div class="mode-grid">
+        <button class="mode-tile active" data-mode="tone">
+          <div class="mode-tile-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg>
+            Pitch Matcher
+          </div>
+          <div class="mode-tile-desc">Pure tone oscillator (500Hz - 20,000Hz)</div>
+        </button>
+
+        <button class="mode-tile" data-mode="noise">
+          <div class="mode-tile-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 12h20M2 6h20M2 18h20"/></svg>
+            Narrowband Hiss
+          </div>
+          <div class="mode-tile-desc">Filtered noise for broadband ringing</div>
+        </button>
+
+        <button class="mode-tile" data-mode="notched">
+          <div class="mode-tile-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            Notched Sound
+          </div>
+          <div class="mode-tile-desc">Ambient audio with notch cutout</div>
+        </button>
+      </div>
+
+      <!-- Frequency & Pitch Tuning Panel -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Frequency & Pitch Tuning</div>
+        </div>
+
+        <div class="readout-box">
+          <div>
+            <span id="freq-display-val" class="readout-num">6,000</span>
+            <span class="readout-unit">Hz</span>
+          </div>
+          <div class="stepper-btn-group">
+            <button class="btn-step" data-step="-100">-100</button>
+            <button class="btn-step" data-step="-10">-10</button>
+            <button class="btn-step" data-step="-1">-1</button>
+            <button class="btn-step" data-step="1">+1</button>
+            <button class="btn-step" data-step="10">+10</button>
+            <button class="btn-step" data-step="100">+100</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span class="field-label">Center Frequency Slider</span>
+            <span id="slider-freq-val" class="field-badge">6000 Hz</span>
+          </div>
+          <input type="range" id="freq-slider" min="500" max="20000" step="10" value="6000">
+        </div>
+
+        <!-- Tone Oscillator Select Controls -->
+        <div id="tone-controls" class="field">
+          <div class="field-label-row">
+            <span class="field-label">Oscillator Waveform</span>
+          </div>
+          <div class="pill-group" style="width:100%;">
+            <button class="pill-btn active waveform-btn" data-wave="sine" style="flex:1;">Sine</button>
+            <button class="pill-btn waveform-btn" data-wave="triangle" style="flex:1;">Triangle</button>
+            <button class="pill-btn waveform-btn" data-wave="sawtooth" style="flex:1;">Sawtooth</button>
+            <button class="pill-btn waveform-btn" data-wave="square" style="flex:1;">Square</button>
+          </div>
+        </div>
+
+        <!-- Noise Select Controls -->
+        <div id="noise-controls" class="field" style="display:none;">
+          <div class="field-label-row">
+            <span class="field-label">Bandwidth Q Factor</span>
+            <span id="q-val" class="field-badge">15.0</span>
+          </div>
+          <input type="range" id="q-slider" min="0.5" max="50" step="0.5" value="15">
+
+          <div class="field-label-row" style="margin-top:6px;">
+            <span class="field-label">Noise Profile</span>
+          </div>
+          <div class="pill-group" style="width:100%;">
+            <button class="pill-btn active noise-color-btn" data-noise="white" style="flex:1;">White Noise</button>
+            <button class="pill-btn noise-color-btn" data-noise="pink" style="flex:1;">Pink Noise</button>
+          </div>
+        </div>
+
+        <!-- Notched Sound Therapy Controls -->
+        <div id="notched-controls" class="field" style="display:none;">
+          <div class="toggle-box">
+            <span>Enable Sharp Notch Filter Cutout</span>
+            <input type="checkbox" id="notch-toggle" class="checkbox-custom" checked>
+          </div>
+
+          <div class="field-label-row" style="margin-top:6px;">
+            <span class="field-label">Notch Cutout Width (Q)</span>
+            <span id="notch-q-val" class="field-badge">20</span>
+          </div>
+          <input type="range" id="notch-q-slider" min="1" max="50" step="1" value="20">
+
+          <div class="field-label-row" style="margin-top:6px;">
+            <span class="field-label">Ambient Audio Presets</span>
+          </div>
+          <div class="pill-group" style="width:100%;">
+            <button class="pill-btn active preset-btn" data-preset="rain" style="flex:1;">Rain</button>
+            <button class="pill-btn preset-btn" data-preset="ocean" style="flex:1;">Ocean Waves</button>
+            <button class="pill-btn preset-btn" data-preset="pink" style="flex:1;">Pink Noise</button>
+          </div>
+
+          <div style="margin-top:8px;">
+            <label class="field-label" style="display:block; margin-bottom:4px;">Upload Custom Audio File (.mp3, .wav)</label>
+            <input type="file" id="audio-file-input" accept="audio/*" style="font-size:0.8rem; color:var(--text-muted);">
+          </div>
+        </div>
+      </div>
+
+      <!-- Binaural Spatializer & Phase Engine Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Binaural Spatializer & Phase Engine</div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span class="field-label">Right Channel Phase Shift</span>
+            <span id="phase-deg-val" class="field-badge">0°</span>
+          </div>
+          <input type="range" id="phase-slider" min="0" max="360" step="1" value="0">
+        </div>
+
+        <div class="toggle-box">
+          <span>180° Polarity Flip (Invert Phase)</span>
+          <input type="checkbox" id="polarity-toggle" class="checkbox-custom">
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span class="field-label">Interaural Spatial Delay</span>
+            <span id="spatial-delay-val" class="field-badge">0.0 ms</span>
+          </div>
+          <input type="range" id="spatial-delay-slider" min="0" max="10" step="0.1" value="0">
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <span class="field-label">L/R Stereo Balance</span>
+            <span id="balance-val" class="field-badge">Center (0)</span>
+          </div>
+          <input type="range" id="balance-slider" min="-1" max="1" step="0.05" value="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+
+      <!-- Residual Inhibition Protocol -->
+      <div class="card timer-card">
+        <div class="card-title" style="color:var(--accent-purple);">Residual Inhibition Protocol</div>
+
+        <p style="font-size:0.78rem; color:var(--text-muted); line-height:1.4; margin-top:8px;">
+          Listen to 60 seconds of targeted acoustic stimulation. When the timer finishes, evaluate if your tinnitus sound is temporarily quieted.
+        </p>
+
+        <div id="protocol-timer-digits" class="timer-digits">01:00</div>
+        <div id="protocol-status" class="timer-status-text">Status: Ready</div>
+
+        <button id="btn-start-protocol" class="btn-secondary">Start 60s Stimulation</button>
+      </div>
+
+      <!-- Match History Log -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-subtle); padding-bottom:8px;">
+          <div class="card-title" style="border:none; padding:0;">Saved Sessions Log</div>
+          <button id="btn-save-session" class="btn-step">+ Save Match</button>
+        </div>
+
+        <div id="log-list" class="log-list" style="margin-top:8px;">
+          <div style="font-size:0.78rem; color:var(--text-dim); text-align:center; padding:12px;">
+            No saved sessions yet. Click "+ Save Match" to record settings.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
